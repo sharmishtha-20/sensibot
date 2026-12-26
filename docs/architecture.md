@@ -36,8 +36,8 @@
 │  │                                                      │    │
 │  │  nlp_service.py    risk_scorer.py   suggestions.py   │    │
 │  │  ┌─────────────┐   ┌─────────────┐                  │    │
-│  │  │ HuggingFace │   │ Hybrid Risk │                   │    │
-│  │  │ Transformers│   │ Algorithm   │                   │    │
+│  │  │ Lexicon     │   │ Hybrid Risk │                   │    │
+│  │  │ Signals     │   │ Algorithm   │                   │    │
 │  │  │             │   │             │                   │    │
 │  │  │ Sentiment   │   │ 40% Sentiment│                  │    │
 │  │  │ Analysis    │   │ 40% Keywords │                  │    │
@@ -157,44 +157,22 @@ GET  /admin/assessments?risk_level=High  → {assessments[]}
 
 ---
 
-## 🤖 NLP Pipeline
+## 🧭 Text Indicators & Risk Scoring
 
-```
-User Answer Text
-      │
-      ▼
-┌─────────────────┐
-│ Sentiment Model │  cardiffnlp/twitter-roberta-base-sentiment-latest
-│                 │  → positive / negative / neutral
-│                 │  → score: -1.0 to +1.0
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│  Emotion Model  │  bhadresh-savani/distilbert-base-uncased-emotion
-│                 │  → joy / sadness / anger / fear / disgust / surprise
-│                 │  → confidence: 0.0 to 1.0
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Keyword Scanner │  Pattern matching against 3-tier keyword lists
-│                 │  → high_risk / moderate / low keywords found
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────────────────────┐
-│      Hybrid Risk Scorer         │
-│                                 │
-│  score = 0.40 × sentiment_risk  │
-│        + 0.40 × keyword_risk    │
-│        + 0.20 × emotion_risk    │
-│                                 │
-│  0–35  → LOW                    │
-│  36–65 → MODERATE               │
-│  66+   → HIGH                   │
-└─────────────────────────────────┘
-         │
-         ▼
-Personalized Suggestions (by risk + emotion + keywords)
-```
+Sensibot does not load external Transformer models in its current low-memory
+deployment. The backend uses a small, transparent word/phrase lexicon to
+produce approximate sentiment and emotion cues, plus a three-tier keyword
+scan. These heuristics can miss context, sarcasm, and nuanced language; they
+must not be interpreted as a diagnosis or clinical measurement.
+
+The final summary combines four signals:
+
+- MCQ answers: 30% (direct selections in the guided questionnaire)
+- Sentiment heuristic: 30%
+- Keyword indicators: 25%
+- Emotion lexicon cues: 15%
+
+A detected high-risk phrase or a high average questionnaire selection can
+raise the displayed risk band. The result is a wellness prompt only, not a
+clinical risk determination. Users in immediate danger should contact local
+emergency services or a trusted person rather than rely on this application.
