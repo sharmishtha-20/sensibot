@@ -59,7 +59,7 @@ export default function DashboardPage() {
             <div>
               <h1 className="text-2xl font-display font-semibold mb-2">Ready to check in? 🌱</h1>
               <p className="text-teal-100 text-sm max-w-sm">
-                Take our 10-question AI assessment to understand your current mental wellbeing.
+                Take a guided 10-question check-in to reflect on your current wellbeing.
               </p>
             </div>
             <Link to="/chat"
