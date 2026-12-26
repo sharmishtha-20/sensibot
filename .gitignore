@@ -2,3 +2,10 @@ venv/
 backend/venv/
 __pycache__/
 *.pyc
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
