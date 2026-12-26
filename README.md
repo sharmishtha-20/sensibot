@@ -1,6 +1,6 @@
-# 🧠 Sensibot – AI Powered Mental Health Assessment & Support System
+# 🧠 Sensibot – Mental Wellness Check-in & Support System
 
-> A full-stack web application for mental health assessment using NLP, sentiment analysis, and hybrid risk scoring.
+> A full-stack wellness check-in app with a guided questionnaire, lightweight lexicon-based text indicators, and transparent answer-based scoring. It is not a clinical or diagnostic tool.
 
 ---
 
@@ -37,7 +37,7 @@ sensibot/
 │   │   ├── session.py         # Chat session schema
 │   │   └── assessment.py      # Assessment result schema
 │   ├── services/
-│   │   ├── nlp_service.py     # HuggingFace NLP module
+│   │   ├── nlp_service.py     # Lightweight lexicon-based text analysis
 │   │   ├── risk_scorer.py     # Hybrid risk algorithm
 │   │   └── suggestions.py     # Personalized suggestions
 │   ├── middleware/
