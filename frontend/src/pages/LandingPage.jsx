@@ -21,15 +21,15 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="max-w-4xl mx-auto px-6 pt-20 pb-24 text-center animate-fade-in">
         <div className="inline-flex items-center gap-2 bg-teal-100 text-teal-700 text-xs font-medium px-3 py-1.5 rounded-full mb-6">
-          <Star size={12} fill="currentColor" /> AI-Powered Mental Wellness
+          <Star size={12} fill="currentColor" /> Guided Mental Wellness Check-in
         </div>
         <h1 className="text-5xl md:text-6xl font-display font-semibold text-slate-800 leading-tight mb-6">
           Your mind matters.<br />
           <span className="text-teal-600 italic">Let's talk about it.</span>
         </h1>
         <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-10 font-light">
-          Sensibot uses AI to understand your emotional wellbeing through compassionate conversation
-          and provides personalized mental health insights — completely private and free.
+          Sensibot guides you through a compassionate check-in and uses your answers to show
+          simple wellbeing indicators and supportive suggestions. It is not a diagnosis or a substitute for professional care.
         </p>
         <div className="flex items-center justify-center gap-4">
           <Link to="/signup" className="btn-primary flex items-center gap-2 text-base">
@@ -45,19 +45,19 @@ export default function LandingPage() {
           {
             icon: MessageCircleHeart,
             title: "Compassionate Chatbot",
-            desc: "10-question guided conversation designed by mental health experts to understand how you're really feeling.",
+            desc: "A guided 10-question check-in about mood, sleep, stress, support, and wellbeing.",
             color: "bg-teal-50 text-teal-600"
           },
           {
             icon: Brain,
-            title: "AI Emotion Analysis",
-            desc: "HuggingFace NLP models analyze your responses for sentiment, emotions, and concerning patterns in real time.",
+            title: "Text & Emotion Signals",
+            desc: "Lightweight text analysis looks for sentiment cues and selected keywords. These indicators are approximate and are not a clinical assessment.",
             color: "bg-violet-50 text-violet-600"
           },
           {
             icon: BarChart2,
             title: "Risk Assessment",
-            desc: "Hybrid scoring algorithm combines sentiment, keywords, and emotions to give you a personalized risk level.",
+            desc: "A transparent scoring method combines your selected answers with text-based indicators to summarize possible areas of concern.",
             color: "bg-amber-50 text-amber-600"
           }
         ].map(({ icon: Icon, title, desc, color }) => (
@@ -75,7 +75,7 @@ export default function LandingPage() {
       <section className="max-w-2xl mx-auto px-6 pb-20 text-center">
         <div className="flex items-center justify-center gap-2 text-slate-400 text-sm">
           <Shield size={15} />
-          <span>Fully confidential. Your data is encrypted and never shared.</span>
+          <span>Your responses are saved to your account to generate and display your assessment. Avoid entering identifying details.</span>
         </div>
       </section>
     </div>
