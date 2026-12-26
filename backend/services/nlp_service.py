@@ -62,7 +62,7 @@ def _has_phrase(text_lower: str, phrase: str) -> bool:
 
     # Avoid treating clearly negated statements as positive keyword matches.
     prefix = text_lower[max(0, match.start() - 32):match.start()]
-    if re.search(r"(?:\\bnot\\s+|\\bnever\\s+|\\bno\\s+|\\bwithout\\s+|\\bdon't\\s+|\\bdo not\\s+|\\bdoesn't\\s+)$", prefix):
+    if re.search(r"(?:\bnot\s+|\bnever\s+|\bno\s+|\bwithout\s+|\bdon't\s+|\bdo not\s+|\bdoesn't\s+)$", prefix):
         return False
     return True
 
