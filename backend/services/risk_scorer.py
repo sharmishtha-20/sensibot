@@ -5,9 +5,9 @@ Now uses FOUR signals:
 
   Signal               Weight   Description
   ─────────────────────────────────────────────────────────────────
-  1. Sentiment Score    30%     Avg negativity from NLP model
+  1. Sentiment Score    30%     Average text sentiment heuristic
   2. Keyword Score      25%     Presence of risk-related keywords
-  3. Emotion Score      15%     High-risk emotions detected
+  3. Emotion Score      15%     Emotion cues from a small word lexicon
   4. MCQ Score          30%     Which option user selected (0=best, 4=worst)
 
 The MCQ score is the most reliable signal because it directly
@@ -111,13 +111,13 @@ def compute_mcq_score(option_indices: List[int]) -> float:
 
 def calculate_risk(nlp_analysis: dict, option_indices: List[int] = None) -> dict:
     """
-    Main function: combines NLP analysis + MCQ scores into final risk.
+    Main function: combines heuristic text indicators + MCQ answers into a non-diagnostic summary.
 
     Weights:
       MCQ Score:       30%  (most reliable — direct user selection)
-      Sentiment:       30%  (NLP model output)
+      Sentiment:       30%  (Text sentiment heuristic)
       Keyword:         25%  (deterministic keyword detection)
-      Emotion:         15%  (emotion model output)
+      Emotion:         15%  (Lexicon-based emotion cues)
     """
     if option_indices is None:
         option_indices = []
