@@ -1,18 +1,13 @@
 """
-services/nlp_service.py — HuggingFace NLP sentiment and emotion analysis.
+services/nlp_service.py — Lightweight, transparent text analysis.
 
-Two models are used:
-1. cardiffnlp/twitter-roberta-base-sentiment — sentiment (pos/neg/neutral)
-2. bhadresh-savani/distilbert-base-uncased-emotion — emotion classification
-
-Models download automatically on first run (~500MB). After that they're cached.
+This implementation uses a small word/phrase lexicon instead of loading
+large Transformer models. It is designed for low-memory hosting. Its
+sentiment and emotion signals are heuristic indicators, not clinical
+measurements or a diagnosis.
 """
-from transformers import pipeline
 from typing import List, Tuple
 import re
-
-# ─── Mental Health Keyword Lists ─────────────────────────────────────────────
-# These keywords increase the risk score when found in user answers
 
 HIGH_RISK_KEYWORDS = [
     "suicide", "kill myself", "end my life", "want to die", "better off dead",
@@ -32,170 +27,138 @@ LOW_RISK_KEYWORDS = [
     "unhappy", "down", "upset", "trouble sleeping", "distracted"
 ]
 
-# ─── Model Loading ────────────────────────────────────────────────────────────
+POSITIVE_WORDS = {
+    "happy", "good", "great", "calm", "hopeful", "confident", "supported",
+    "motivated", "peaceful", "grateful", "joy", "love", "excited", "safe",
+    "relaxed", "energetic", "positive", "better", "well"
+}
+NEGATIVE_WORDS = {
+    "sad", "bad", "angry", "afraid", "scared", "anxious", "depressed",
+    "hopeless", "worthless", "lonely", "empty", "numb", "tired", "hurt",
+    "upset", "worried", "stress", "stressed", "overwhelmed", "exhausted",
+    "frustrated", "panic", "crying", "isolated", "unhappy"
+}
+EMOTION_WORDS = {
+    "joy": {"happy", "joy", "glad", "excited", "grateful", "delighted", "love"},
+    "sadness": {"sad", "crying", "hopeless", "lonely", "empty", "unhappy", "worthless"},
+    "anger": {"angry", "mad", "furious", "irritated", "frustrated"},
+    "fear": {"afraid", "scared", "fear", "anxious", "anxiety", "panic", "worried"},
+    "disgust": {"disgusted", "hate", "awful"},
+    "surprise": {"surprised", "shocked", "amazed"},
+}
 
-_sentiment_model = None
-_emotion_model = None
+
+def _words(text: str) -> List[str]:
+    return re.findall(r"[a-z']+", (text or "").lower())
+
+
+def _has_phrase(text_lower: str, phrase: str) -> bool:
+    return re.search(
+        r"(?<![a-z])" + re.escape(phrase.lower()) + r"(?![a-z])",
+        text_lower
+    ) is not None
 
 
 def load_models():
-    """
-    Lazy-load HuggingFace models (only when first needed).
-    This avoids slow startup time — models load on first API call.
-    """
-    global _sentiment_model, _emotion_model
-    
-    if _sentiment_model is None:
-        print("📥 Loading sentiment model...")
-        _sentiment_model = pipeline(
-            "sentiment-analysis",
-            model="cardiffnlp/twitter-roberta-base-sentiment-latest",
-            tokenizer="cardiffnlp/twitter-roberta-base-sentiment-latest",
-            max_length=512,
-            truncation=True
-        )
-    
-    if _emotion_model is None:
-        print("📥 Loading emotion model...")
-        _emotion_model = pipeline(
-            "text-classification",
-            model="bhadresh-savani/distilbert-base-uncased-emotion",
-            top_k=1
-        )
+    """Compatibility no-op; this lightweight implementation loads no models."""
+    return None
 
-
-# ─── Analysis Functions ───────────────────────────────────────────────────────
 
 def analyze_sentiment(text: str) -> Tuple[str, float]:
-    """
-    Analyze sentiment of text.
-    
-    Returns:
-        (sentiment_label, score)
-        sentiment_label: "positive", "negative", or "neutral"
-        score: -1.0 (very negative) to 1.0 (very positive)
-    """
-    load_models()
-    
-    result = _sentiment_model(text)[0]
-    label = result["label"].lower()
-    confidence = result["score"]
-    
-    # Normalize label names from model output
-    if "positive" in label or label == "label_2":
-        return "positive", confidence
-    elif "negative" in label or label == "label_0":
-        return "negative", -confidence  # Negative score for negative sentiment
-    else:
+    words = _words(text)
+    if not words:
         return "neutral", 0.0
+
+    positive = sum(word in POSITIVE_WORDS for word in words)
+    negative = sum(word in NEGATIVE_WORDS for word in words)
+
+    # Basic negation handling for common constructions such as "not happy".
+    for index, word in enumerate(words):
+        if index and words[index - 1] in {"not", "never", "no"}:
+            if word in POSITIVE_WORDS:
+                positive -= 1
+                negative += 1
+            elif word in NEGATIVE_WORDS:
+                negative -= 1
+                positive += 1
+
+    if positive == negative:
+        return "neutral", 0.0
+
+    score = (positive - negative) / max(3, len(words) * 0.25)
+    score = max(-1.0, min(1.0, score))
+    return ("positive", score) if score > 0 else ("negative", score)
 
 
 def analyze_emotion(text: str) -> Tuple[str, float]:
-    """
-    Classify the primary emotion in text.
-    
-    Returns:
-        (emotion_label, confidence)
-        emotion_label: joy, sadness, anger, fear, disgust, surprise, neutral
-    """
-    load_models()
-    
-    result = _emotion_model(text)[0]
-    if isinstance(result, list):
-        result = result[0]
-    
-    return result["label"], result["score"]
+    words = set(_words(text))
+    counts = {label: len(words & vocabulary) for label, vocabulary in EMOTION_WORDS.items()}
+    if not any(counts.values()):
+        return "neutral", 0.0
+    label = max(counts, key=counts.get)
+    confidence = counts[label] / sum(counts.values())
+    return label, round(confidence, 4)
 
 
 def extract_keywords(text: str) -> dict:
-    """
-    Scan text for mental health related keywords.
-    
-    Returns dict with risk_level and list of found keywords.
-    """
-    text_lower = text.lower()
-    found = {"high": [], "moderate": [], "low": []}
-    
-    for keyword in HIGH_RISK_KEYWORDS:
-        if keyword in text_lower:
-            found["high"].append(keyword)
-    
-    for keyword in MODERATE_RISK_KEYWORDS:
-        if keyword in text_lower:
-            found["moderate"].append(keyword)
-    
-    for keyword in LOW_RISK_KEYWORDS:
-        if keyword in text_lower:
-            found["low"].append(keyword)
-    
-    return found
+    text_lower = (text or "").lower()
+    return {
+        "high": [word for word in HIGH_RISK_KEYWORDS if _has_phrase(text_lower, word)],
+        "moderate": [word for word in MODERATE_RISK_KEYWORDS if _has_phrase(text_lower, word)],
+        "low": [word for word in LOW_RISK_KEYWORDS if _has_phrase(text_lower, word)],
+    }
 
 
 def analyze_text(text: str) -> dict:
-    """
-    Full NLP analysis pipeline for a single piece of text.
-    
-    Returns combined sentiment, emotion, and keyword analysis.
-    """
     sentiment_label, sentiment_score = analyze_sentiment(text)
     emotion_label, emotion_confidence = analyze_emotion(text)
     keywords = extract_keywords(text)
-    
     all_keywords = keywords["high"] + keywords["moderate"] + keywords["low"]
-    
     return {
         "sentiment": sentiment_label,
         "sentiment_score": sentiment_score,
         "emotion": emotion_label,
         "emotion_confidence": emotion_confidence,
         "keywords_found": all_keywords,
-        "keyword_risk_breakdown": keywords
+        "keyword_risk_breakdown": keywords,
     }
 
 
 def analyze_all_answers(answers: List[str]) -> dict:
-    """
-    Run NLP analysis on all user answers from the questionnaire.
-    
-    Returns aggregated analysis across all answers.
-    """
     sentiment_scores = []
     emotions = []
     all_keywords = {"high": [], "moderate": [], "low": []}
     per_answer_analysis = []
-    
+
     for answer in answers:
-        if not answer.strip():
+        if not isinstance(answer, str) or not answer.strip():
             continue
-        
         result = analyze_text(answer)
         sentiment_scores.append(result["sentiment_score"])
         emotions.append(result["emotion"])
-        
-        breakdown = result["keyword_risk_breakdown"]
-        all_keywords["high"].extend(breakdown["high"])
-        all_keywords["moderate"].extend(breakdown["moderate"])
-        all_keywords["low"].extend(breakdown["low"])
-        
+        for level in all_keywords:
+            all_keywords[level].extend(result["keyword_risk_breakdown"][level])
         per_answer_analysis.append(result)
-    
-    # Aggregate sentiment
-    avg_sentiment = sum(sentiment_scores) / len(sentiment_scores) if sentiment_scores else 0
-    
-    # Most frequent emotion
-    emotion_counts = {}
-    for e in emotions:
-        emotion_counts[e] = emotion_counts.get(e, 0) + 1
-    dominant_emotion = max(emotion_counts, key=emotion_counts.get) if emotion_counts else "neutral"
-    
+
+    average_sentiment = (
+        sum(sentiment_scores) / len(sentiment_scores) if sentiment_scores else 0.0
+    )
+    emotion_distribution = {}
+    for emotion in emotions:
+        emotion_distribution[emotion] = emotion_distribution.get(emotion, 0) + 1
+    dominant_emotion = (
+        max(emotion_distribution, key=emotion_distribution.get)
+        if emotion_distribution else "neutral"
+    )
+
     return {
         "sentiment_scores": sentiment_scores,
-        "average_sentiment": avg_sentiment,
+        "average_sentiment": average_sentiment,
         "emotions": emotions,
-        "emotion_distribution": emotion_counts,
+        "emotion_distribution": emotion_distribution,
         "dominant_emotion": dominant_emotion,
-        "high_risk_keywords": list(set(all_keywords["high"])),
-        "moderate_risk_keywords": list(set(all_keywords["moderate"])),
-        "low_risk_keywords": list(set(all_keywords["low"])),
-        "per_answer_analysis": per_answer_analysis
+        "high_risk_keywords": sorted(set(all_keywords["high"])),
+        "moderate_risk_keywords": sorted(set(all_keywords["moderate"])),
+        "low_risk_keywords": sorted(set(all_keywords["low"])),
+        "per_answer_analysis": per_answer_analysis,
     }
