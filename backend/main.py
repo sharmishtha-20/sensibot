@@ -25,7 +25,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    description="AI-powered mental health assessment API",
+    description="Guided mental wellness check-in API with non-diagnostic text indicators",
     version="1.0.0",
     lifespan=lifespan,
 )
