@@ -15,7 +15,6 @@ from routers import auth, chat, assessment, admin
 settings = get_settings()
 
 
-# ─── Lifespan (startup + shutdown) ─────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Runs connect_db on startup, close_db on shutdown."""
@@ -24,7 +23,6 @@ async def lifespan(app: FastAPI):
     await close_db()
 
 
-# ─── App creation ──────────────────────────────────────────────────────────────
 app = FastAPI(
     title=settings.app_name,
     description="AI-powered mental health assessment API",
@@ -32,9 +30,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# ─── CORS Middleware ───────────────────────────────────────────────────────────
-# Allows the React frontend (different port/domain) to call this API
-origins = [origin.strip() for origin in settings.allowed_origins.split(",")]
+# Normalize configured origins and discard blank entries.
+origins = sorted({
+    origin.strip().rstrip("/")
+    for origin in settings.allowed_origins.split(",")
+    if origin.strip()
+})
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,14 +45,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ─── Register Routers ──────────────────────────────────────────────────────────
-app.include_router(auth.router,       prefix="/auth",       tags=["Authentication"])
-app.include_router(chat.router,       prefix="/chat",       tags=["Chatbot"])
+app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
+app.include_router(chat.router, prefix="/chat", tags=["Chatbot"])
 app.include_router(assessment.router, prefix="/assessment", tags=["Assessment"])
-app.include_router(admin.router,      prefix="/admin",      tags=["Admin"])
+app.include_router(admin.router, prefix="/admin", tags=["Admin"])
 
 
-# ─── Health check ─────────────────────────────────────────────────────────────
 @app.get("/", tags=["Health"])
 async def root():
     return {"status": "ok", "message": "Sensibot API is running 🧠"}
