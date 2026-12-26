@@ -69,3 +69,223 @@
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: #f1f5f9; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+
+/* Responsive layout foundations */
+html {
+  min-width: 320px;
+  width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body, #root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow-x: clip;
+}
+
+img, svg, video, canvas {
+  max-width: 100%;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+input, textarea, select {
+  max-width: 100%;
+}
+
+/* Comfortable touch targets and prevent iOS input zoom. */
+@media (max-width: 767px) {
+  body {
+    font-size: 15px;
+  }
+
+  main {
+    min-width: 0;
+  }
+
+  .max-w-6xl,
+  .max-w-5xl,
+  .max-w-4xl,
+  .max-w-3xl,
+  .max-w-2xl {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .px-6 {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .py-10 {
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .p-8 {
+    padding: 1.25rem;
+  }
+
+  .p-6 {
+    padding: 1rem;
+  }
+
+  .glass-card {
+    border-radius: 1rem;
+  }
+
+  .btn-primary,
+  .btn-ghost,
+  button {
+    min-height: 44px;
+  }
+
+  .input-field {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  /* Landing page navigation and hero actions */
+  nav.max-w-6xl {
+    gap: 0.75rem;
+    padding-top: 0.875rem;
+    padding-bottom: 0.875rem;
+  }
+
+  nav.max-w-6xl > div:last-child {
+    gap: 0.5rem;
+  }
+
+  nav.max-w-6xl .btn-primary,
+  nav.max-w-6xl .btn-ghost {
+    padding: 0.625rem 0.875rem;
+    white-space: nowrap;
+  }
+
+  .text-5xl {
+    font-size: clamp(2.35rem, 10vw, 3rem);
+    line-height: 1.12;
+  }
+
+  section.max-w-4xl {
+    padding-top: 3rem;
+    padding-bottom: 3.5rem;
+  }
+
+  section.max-w-4xl > div:last-child {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  section.max-w-4xl > div:last-child a {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Dashboard header and hero card */
+  header .max-w-5xl,
+  header .max-w-6xl,
+  header .max-w-3xl {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  header .max-w-5xl > div:last-child {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  main .glass-card.bg-gradient-to-r > div {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+
+  main .glass-card.bg-gradient-to-r a {
+    justify-content: center;
+    width: 100%;
+    white-space: normal;
+  }
+
+  .grid-cols-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Chat: readable bubbles and full-width answer choices */
+  .bubble-bot,
+  .bubble-user {
+    max-width: min(86%, 32rem);
+    overflow-wrap: anywhere;
+  }
+
+  main.max-w-2xl {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  main.max-w-2xl .pl-10 {
+    padding-left: 0;
+  }
+
+  main.max-w-2xl .pl-10 button {
+    width: 100%;
+    min-height: 48px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Result and admin layouts */
+  .grid.md\\:grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flex.gap-3.justify-center {
+    flex-direction: column;
+  }
+
+  .flex.gap-3.justify-center a {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* Long admin user rows can wrap instead of forcing horizontal scrolling. */
+  .divide-y > div.flex.items-center.justify-between {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .divide-y > div.flex.items-center.justify-between > div:last-child {
+    flex-wrap: wrap;
+  }
+
+  /* Charts must shrink within their cards. */
+  .recharts-responsive-container {
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 380px) {
+  nav.max-w-6xl {
+    align-items: flex-start;
+  }
+
+  nav.max-w-6xl > div:last-child {
+    width: 100%;
+  }
+
+  nav.max-w-6xl > div:last-child a {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .text-2xl {
+    font-size: 1.35rem;
+  }
+}
