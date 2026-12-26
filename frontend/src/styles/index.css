@@ -242,7 +242,7 @@ input, textarea, select {
   }
 
   /* Result and admin layouts */
-  .grid.md\\:grid-cols-2 {
+  .grid[class~="md:grid-cols-2"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
